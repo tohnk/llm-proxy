@@ -6,7 +6,7 @@ streaming responses survive transient upstream failures.
 
 > **Note on this revision (v2):** This document incorporates verified design choices and
 > operational refinements established during implementation and testing, while preserving
-> all core architectural invariants from v1. The original spec remains unchanged in `llm-proxy-spec.md`.
+> all core architectural invariants from v1. The original spec remains unchanged in `spec-v1.md`.
 >
 > **Amendment, 2026-08-20.** Three clauses were tightened after a coverage audit found the
 > original wording either under-specified or actively harmful in practice. Each is marked

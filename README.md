@@ -117,23 +117,11 @@ log_bodies = false
 
 ## Building & Testing
 
-```bash
-# Build the proxy and mock upstream binary
+```sh
 cargo build
-
-# Run all unit and integration tests
 cargo test
 ```
 
-### Test layout
+Tests are split across `src/**` unit tests, `tests/integration_tests.rs` (against the built-in axum mock upstream), and `tests/raw_upstream_tests.rs` (a raw TCP HTTP/1.1 server exercising real TCP resets, incomplete chunked bodies, TLS errors, and malformed SSE framing).
 
-| Suite | Upstream | Covers |
-|---|---|---|
-| `src/**` unit tests | none | Config parsing and the full env-override matrix, backoff, dedup, chunk rewriting, error classification, tool-call assembly |
-| `tests/integration_tests.rs` | `src/mock.rs` (axum) | End-to-end acceptance behaviour: cuts, dedup, stalls, `Retry-After`, give-up, chunk identity, tool calls, non-streaming, the complete retryable/fatal status matrices, SSE response headers, and CORS |
-| `tests/raw_upstream_tests.rs` | raw TCP socket | Behaviour the axum mock cannot express: real TCP resets, incomplete chunked messages, connections closed before the response head, TLS failures, malformed/heartbeat SSE framing, interleaved tool-call fragments, and abort-on-client-disconnect |
-
-The axum mock always terminates its response body cleanly, so the proxy only ever
-sees a well-formed EOF from it. `tests/raw_upstream_tests.rs` drives a hand-rolled
-HTTP/1.1 server so the wire failures in §2/§7 of the spec (RST, broken pipe,
-incomplete message, TLS error) are exercised as they actually occur.
+For the full protocol and retry specification, see [`docs/spec.md`](docs/spec.md).
